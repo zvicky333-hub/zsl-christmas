@@ -230,19 +230,20 @@ let py=0;cv.addEventListener('pointerdown',e=>{py=e.clientY});cv.addEventListene
 const constellation=[[0.86, -0.542], [0.802, -0.35], [0.318, 0.525], [0.205, 0.658], [-0.47, 0.283], [-0.865, -0.242], [-0.806, -0.195], [-0.728, -0.192], [-0.07, -0.15], [-0.384, -0.181], [0.86, -0.542]];
 function zodiacDraw(t){
  let f=.95*zfade*(1-ease(morph));if(f<.01)return;
+ const fine=W<650?.48:.78;
  let r=Math.min(W*.45,H*.37),cy=H*.43;
  let pts=constellation.map(([x,y])=>[cx+x*r,cy+y*r]);
  ctx.save();ctx.globalCompositeOperation='source-over';ctx.lineCap='round';ctx.lineJoin='round';
  // Fine celestial chart arcs, kept behind the original constellation.
- ctx.strokeStyle='#a6a5f8';ctx.lineWidth=.65;ctx.globalAlpha=f*.22;
+ ctx.strokeStyle='#a6a5f8';ctx.lineWidth=.65*fine;ctx.globalAlpha=f*.22;
  for(let j=0;j<2;j++){ctx.beginPath();ctx.ellipse(cx,cy,r*(1.04+j*.045),r*(.76+j*.045),-.16,0,Math.PI*2);ctx.stroke();}
  for(let j=0;j<48;j++){let a=j*Math.PI/24;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*r*1.04,cy+Math.sin(a)*r*.77);ctx.lineTo(cx+Math.cos(a)*r*(j%4===0?1.075:1.055),cy+Math.sin(a)*r*(j%4===0?.805:.785));ctx.stroke();}
  let g=ctx.createLinearGradient(cx-r,cy,cx+r,cy);g.addColorStop(0,'#83baff');g.addColorStop(.5,'#e1d9ff');g.addColorStop(1,'#c49aff');
- ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=g;ctx.shadowColor='#9d87ff';ctx.shadowBlur=13;ctx.lineWidth=3.5;ctx.globalAlpha=f*.22;ctx.stroke();ctx.lineWidth=1.15;ctx.globalAlpha=f*.94;ctx.stroke();ctx.shadowBlur=0;
+ ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=g;ctx.shadowColor='#9d87ff';ctx.shadowBlur=W<650?5:9;ctx.lineWidth=3.5*fine;ctx.globalAlpha=f*.14;ctx.stroke();ctx.lineWidth=1.15*fine;ctx.globalAlpha=f*.94;ctx.stroke();ctx.shadowBlur=0;
  for(let i=0;i<pts.length-1;i++){let [x,y]=pts[i],major=[0,2,4,7].includes(i),pulse=.82+.18*Math.sin(t*1.4+i*1.7),sz=major?5:2.6;
  blob(i%2?sV:sB,x,y,major?48:28,f*.48*pulse);blob(sS,x,y,major?19:12,f*.9);
  ctx.globalAlpha=f*pulse;ctx.fillStyle='#eee8ff';ctx.beginPath();ctx.moveTo(x,y-sz*1.8);ctx.quadraticCurveTo(x+sz*.22,y-sz*.22,x+sz,y);ctx.quadraticCurveTo(x+sz*.22,y+sz*.22,x,y+sz*1.8);ctx.quadraticCurveTo(x-sz*.22,y+sz*.22,x-sz,y);ctx.quadraticCurveTo(x-sz*.22,y-sz*.22,x,y-sz*1.8);ctx.fill();
- if(major){ctx.strokeStyle='#c4b8ff';ctx.globalAlpha=f*.35;ctx.lineWidth=.65;ctx.beginPath();ctx.arc(x,y,sz*2.15,0,Math.PI*2);ctx.stroke();}}
+ if(major){ctx.strokeStyle='#c4b8ff';ctx.globalAlpha=f*.35;ctx.lineWidth=.65*fine;ctx.beginPath();ctx.arc(x,y,sz*2.15,0,Math.PI*2);ctx.stroke();}}
  ctx.textAlign='center';ctx.fillStyle='#d9ceff';ctx.globalAlpha=f*.8;ctx.font='italic '+Math.max(13,Math.min(23,r*.105))+'px Georgia';ctx.fillText('Capricorn',cx,cy+r*.89);ctx.globalAlpha=f*.55;ctx.font=Math.max(9,Math.min(12,r*.06))+'px Georgia';ctx.fillText('✧   C A P R I C O R N U S   ✧',cx,cy+r*.99);ctx.restore();
 }
 
@@ -327,7 +328,7 @@ requestAnimationFrame(frame);
 })();
 </script>
 <style>
-#heartGiftOverlay{position:fixed;inset:0;z-index:30;background:#08051bc9;backdrop-filter:blur(5px);display:grid;place-items:center;touch-action:manipulation}#heartGiftOverlay[hidden]{display:none}#heartGiftCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#heartGiftClose{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;border:1px solid #c5aaff66;background:#20163c;color:#e4d4ff;border-radius:50%;width:44px;height:44px;font-size:24px;cursor:pointer}#heartGiftLabel{position:absolute;top:73%;color:#e2caff;font:italic 24px Georgia,serif;letter-spacing:.2em;text-shadow:0 0 20px #a77aff;pointer-events:none}
+#heartGiftOverlay{position:fixed;inset:0;z-index:30;background:#08051bc9;backdrop-filter:blur(5px);display:grid;place-items:center;touch-action:manipulation}#heartGiftOverlay[hidden]{display:none}#heartGiftCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#heartGiftClose{position:absolute;top:max(12px,env(safe-area-inset-top));right:68px;border:1px solid #c5aaff66;background:#20163c;color:#e4d4ff;border-radius:50%;width:44px;height:44px;font-size:24px;cursor:pointer}#heartGiftLabel{position:absolute;top:73%;color:#e2caff;font:italic 24px Georgia,serif;letter-spacing:.2em;text-shadow:0 0 20px #a77aff;pointer-events:none}
 </style>
 <div id="heartGiftOverlay" hidden role="dialog" aria-modal="true" aria-label="星光礼物"><canvas id="heartGiftCanvas"></canvas><button id="heartGiftClose" aria-label="关闭礼物">×</button><div id="heartGiftLabel">For ZSL</div></div>
 <script>
@@ -366,14 +367,7 @@ function hide(){overlay.hidden=true;cancelAnimationFrame(raf);btn.focus()}btn.ad
 <style>#musicToggle{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));z-index:30;width:44px;height:44px;border:1px solid #b99aff66;border-radius:50%;background:#170c30bb;color:#e1caff;font-size:20px;cursor:pointer;touch-action:manipulation}#musicToggle[aria-pressed=true]{box-shadow:0 0 18px #9d78ff66}</style>
 <button id="musicToggle" type="button" aria-label="播放背景音乐" aria-pressed="false">♫</button>
 <script>
-(()=>{const btn=document.getElementById('musicToggle');let ac,master,timer,next=0,idx=0,playing=false,attempted=false;const beat=.52;
-// Silent Night (1818), public-domain melody; original synthesized arrangement.
-const bars=[[[67,1.5],[69,.5],[67,1]],[[64,3]],[[67,1.5],[69,.5],[67,1]],[[64,3]],[[74,2],[74,1]],[[71,3]],[[72,2],[72,1]],[[67,3]],[[69,2],[69,1]],[[72,1.5],[71,.5],[69,1]],[[67,1.5],[69,.5],[67,1]],[[64,3]],[[69,2],[69,1]],[[72,1.5],[71,.5],[69,1]],[[67,1.5],[69,.5],[67,1]],[[64,3]],[[74,2],[74,1]],[[77,1.5],[74,.5],[71,1]],[[72,3]],[[76,3]],[[72,1],[67,1],[64,1]],[[67,1.5],[65,.5],[62,1]],[[60,3]],[[0,3]]];const chords=[[48,55,64],[48,55,64],[48,55,64],[48,55,64],[43,55,62],[43,55,59],[48,55,64],[48,55,64],[41,53,60],[41,53,60],[48,55,64],[48,55,64],[41,53,60],[41,53,60],[48,55,64],[48,55,64],[43,55,62],[43,55,65],[48,55,64],[48,55,64],[48,55,64],[43,55,62],[48,55,64],[48,55,64]];
-function note(n,t,d,v){if(!n)return;for(const [ratio,amp,dec] of [[1,1,1],[2,.20,.42],[3,.065,.25]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440*2**((n-69)/12)*ratio;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*amp,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+d*dec+.35);o.connect(g);g.connect(master);o.start(t);o.stop(t+d*dec+.4);}}
-function schedule(){while(next<ac.currentTime+.35){let off=0;for(const [n,d] of bars[idx]){note(n,next+off*beat,d*beat,.12);off+=d;}chords[idx].forEach((n,i)=>note(n,next+i*beat,1.8*beat,.045));next+=3*beat;idx=(idx+1)%bars.length;}}
-async function start(){if(playing)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();if(playing)return;master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);next=ac.currentTime+.08;playing=true;btn.setAttribute('aria-pressed','true');btn.setAttribute('aria-label','暂停背景音乐');schedule();timer=setInterval(schedule,100);}catch(e){playing=false;}}
-function stop(){playing=false;clearInterval(timer);if(master){master.gain.setTargetAtTime(.0001,ac.currentTime,.035);}btn.setAttribute('aria-pressed','false');btn.setAttribute('aria-label','播放背景音乐');}
-btn.addEventListener('click',e=>{e.stopPropagation();attempted=true;playing?stop():start();});document.addEventListener('click',e=>{if(!attempted&&e.target!==btn){attempted=true;start();}},{capture:true});})();
+(()=>{const btn=document.getElementById('musicToggle');const audio=new Audio('music.mp3');audio.loop=true;audio.volume=.55;audio.preload='metadata';let attempted=false;function sync(){btn.setAttribute('aria-pressed',String(!audio.paused));btn.setAttribute('aria-label',audio.paused?'播放背景音乐':'暂停背景音乐');}function start(){audio.play().catch(sync);}audio.addEventListener('play',sync);audio.addEventListener('pause',sync);btn.addEventListener('click',e=>{e.stopPropagation();attempted=true;audio.paused?start():audio.pause();});document.addEventListener('click',e=>{if(!attempted&&e.target!==btn){attempted=true;start();}},{capture:true});})();
 </script>
 </body>
 </html>
