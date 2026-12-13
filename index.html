@@ -281,7 +281,7 @@ const sa=.8;if(sa>0)for(const f of SN){const y=((f.y+t*f.v)%1)*H,x=(f.x+Math.sin
 /* ground glow */
 const gk=blend;if(gk>0){ctx.globalAlpha=gk*.55;ctx.drawImage(sV,cx-R*1.5,baseY-Hh*.06,R*3,Hh*.12);blob(sV,cx,topY+Hh*.6,Hh*1.2,gk*.08)}
 /* layered luminous galaxy */
-if(blend<.999){const f=(1-blend), rr=Math.min(W*.44,H*.43);ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(cx,H*.46);ctx.rotate(.34);ctx.scale(1,.53);blob(sV,0,0,rr*1.8,f*.46);blob(sB,0,0,rr*.85,f*.32);for(let a=0;a<4;a++){for(let j=0;j<58;j++){const u=j/58,theta=a*Math.PI/2+u*6.8+elapsed*.09+rotation,r=rr*u;blob(a%2?sB:sV,Math.cos(theta)*r,Math.sin(theta)*r,rr*(.13+.22*u),f*.045*(1-u*.6));}}blob(sV,0,0,rr*.38,f*.9);blob(sW,0,0,rr*.13,f*.75);ctx.restore();for(let i=0;i<36;i++){const u=.16+(i%12)*.067,theta=i*2.39996+elapsed*.09+rotation,r=rr*u,x=Math.cos(theta)*r,y=Math.sin(theta)*r*.47;const a=(.2+.8*Math.pow(.5+.5*Math.sin(elapsed*1.7+i),5))*f;blob(i%2?sV:sB,cx+x*.94-y*.34,H*.46+x*.34+y*.94,10+i%4*4,a);if(i%4===0)blob(sS,cx+x*.94-y*.34,H*.46+x*.34+y*.94,9,a*.8);}}
+if(blend<.999){const f=(1-blend), fine=pt?.72:1, rr=Math.min(W*.44,H*.43);ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(cx,H*.46);ctx.rotate(.34);ctx.scale(1,.53);blob(sV,0,0,rr*1.8,f*.46*fine);blob(sB,0,0,rr*.85,f*.32*fine);for(let a=0;a<4;a++){for(let j=0;j<58;j++){const u=j/58,theta=a*Math.PI/2+u*6.8+elapsed*.09+rotation,r=rr*u;blob(a%2?sB:sV,Math.cos(theta)*r,Math.sin(theta)*r,rr*(.13+.22*u)*fine,f*.045*fine*(1-u*.6));}}blob(sV,0,0,rr*.38,f*.9*fine);blob(sW,0,0,rr*.13,f*.75*fine);ctx.restore();for(let i=0;i<36;i++){const u=.16+(i%12)*.067,theta=i*2.39996+elapsed*.09+rotation,r=rr*u,x=Math.cos(theta)*r,y=Math.sin(theta)*r*.47;const a=(.2+.8*Math.pow(.5+.5*Math.sin(elapsed*1.7+i),5))*f;blob(i%2?sV:sB,cx+x*.94-y*.34,H*.46+x*.34+y*.94,(10+i%4*4)*fine,a);if(i%4===0)blob(sS,cx+x*.94-y*.34,H*.46+x*.34+y*.94,9*fine,a*.8);}}
 /* dust -> tree */
 const Rw=Math.min(W*.42,R*3.1,cx*.97),Rg=R*1.05,Rd=t<T_GATH?Rw*eo(clamp((t-T_SCAT)/1.5)):lerp(Rw,Rg,ease(clamp((t-T_GATH)/1.6))),dcy=baseY-Hh*.05;
 let lc=-1;const ww=1.1-(((t-T_FORM-3.5)*.14)%1.4);
@@ -293,8 +293,8 @@ if(k>0){const gg=p.g+A,x=Math.cos(gg)*p.r,zz=Math.sin(gg)*p.r,tx=cx+x*R*(1+zz*.1
 if(burst>0){X=lerp(X,W*.5+p.ox*W*1.8,burst);Y=lerp(Y,H*.5+p.oy*H*1.8,burst);}
  const tw=.6+.4*Math.sin(t*p.tw+p.ph),wv=k>.9?Math.exp(-Math.pow(p.u-ww,2)/.003):0,al=a0*tw*lerp(.72,1,k)*(1+z*.35)*(1+1.2*wv);
 if(p.c!==lc){ctx.fillStyle=cols[p.c];lc=p.c}
-const s=p.s*(1+z*.25)*(k>0?1.05:.9)*(1+.8*wv);ctx.globalAlpha=clamp(al);ctx.fillRect(X-s/2,Y-s/2,s,s);
-if(p.sp&&(tw>.94||wv>.4)){blob(p.c%3?sV:sB,X,Y,4+p.s*4,al*tw*.75);lc=-1}}
+const s=p.s*(1+z*.25)*(k>0?1.05:.9)*(1+.8*wv)*lerp(pt?.70:1,1,k);ctx.globalAlpha=clamp(al);ctx.fillRect(X-s/2,Y-s/2,s,s);
+if(p.sp&&(tw>.94||wv>.4)){blob(p.c%3?sV:sB,X,Y,(4+p.s*4)*lerp(pt?.70:1,1,k),al*tw*.75*lerp(pt?.72:1,1,k));lc=-1}}
 /* ribbon */
 ctx.save();
  const fr=clamp((blend-.48)/.52);
@@ -362,6 +362,18 @@ overlay.addEventListener('pointermove',e=>{if(down)drag=down.drag+(e.clientX-dow
 overlay.addEventListener('pointercancel',()=>down=null);
 overlay.addEventListener('pointerup',e=>{if(!down)return;let moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved<12){let now=performance.now();if(now-lastTap<400){burst=(now-start)/1000;lastTap=0}else lastTap=now;}});
 function hide(){overlay.hidden=true;cancelAnimationFrame(raf);btn.focus()}btn.addEventListener('click',()=>{overlay.hidden=false;resize();start=performance.now();burst=-100;drag=0;lastTap=0;down=null;cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);close.focus()});close.addEventListener('click',hide);window.addEventListener('resize',()=>{if(!overlay.hidden)resize()});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)hide()});})();
+</script>
+<style>#musicToggle{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));z-index:30;width:44px;height:44px;border:1px solid #b99aff66;border-radius:50%;background:#170c30bb;color:#e1caff;font-size:20px;cursor:pointer;touch-action:manipulation}#musicToggle[aria-pressed=true]{box-shadow:0 0 18px #9d78ff66}</style>
+<button id="musicToggle" type="button" aria-label="播放背景音乐" aria-pressed="false">♫</button>
+<script>
+(()=>{const btn=document.getElementById('musicToggle');let ac,master,timer,next=0,idx=0,playing=false,attempted=false;const beat=.52;
+// Silent Night (1818), public-domain melody; original synthesized arrangement.
+const bars=[[[67,1.5],[69,.5],[67,1]],[[64,3]],[[67,1.5],[69,.5],[67,1]],[[64,3]],[[74,2],[74,1]],[[71,3]],[[72,2],[72,1]],[[67,3]],[[69,2],[69,1]],[[72,1.5],[71,.5],[69,1]],[[67,1.5],[69,.5],[67,1]],[[64,3]],[[69,2],[69,1]],[[72,1.5],[71,.5],[69,1]],[[67,1.5],[69,.5],[67,1]],[[64,3]],[[74,2],[74,1]],[[77,1.5],[74,.5],[71,1]],[[72,3]],[[76,3]],[[72,1],[67,1],[64,1]],[[67,1.5],[65,.5],[62,1]],[[60,3]],[[0,3]]];const chords=[[48,55,64],[48,55,64],[48,55,64],[48,55,64],[43,55,62],[43,55,59],[48,55,64],[48,55,64],[41,53,60],[41,53,60],[48,55,64],[48,55,64],[41,53,60],[41,53,60],[48,55,64],[48,55,64],[43,55,62],[43,55,65],[48,55,64],[48,55,64],[48,55,64],[43,55,62],[48,55,64],[48,55,64]];
+function note(n,t,d,v){if(!n)return;for(const [ratio,amp,dec] of [[1,1,1],[2,.20,.42],[3,.065,.25]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440*2**((n-69)/12)*ratio;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*amp,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+d*dec+.35);o.connect(g);g.connect(master);o.start(t);o.stop(t+d*dec+.4);}}
+function schedule(){while(next<ac.currentTime+.35){let off=0;for(const [n,d] of bars[idx]){note(n,next+off*beat,d*beat,.12);off+=d;}chords[idx].forEach((n,i)=>note(n,next+i*beat,1.8*beat,.045));next+=3*beat;idx=(idx+1)%bars.length;}}
+async function start(){if(playing)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();if(playing)return;master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);next=ac.currentTime+.08;playing=true;btn.setAttribute('aria-pressed','true');btn.setAttribute('aria-label','暂停背景音乐');schedule();timer=setInterval(schedule,100);}catch(e){playing=false;}}
+function stop(){playing=false;clearInterval(timer);if(master){master.gain.setTargetAtTime(.0001,ac.currentTime,.035);}btn.setAttribute('aria-pressed','false');btn.setAttribute('aria-label','播放背景音乐');}
+btn.addEventListener('click',e=>{e.stopPropagation();attempted=true;playing?stop():start();});document.addEventListener('click',e=>{if(!attempted&&e.target!==btn){attempted=true;start();}},{capture:true});})();
 </script>
 </body>
 </html>
