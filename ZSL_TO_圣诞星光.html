@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>给ZSL的圣诞星光</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#050611}
+body{background:radial-gradient(ellipse at 47% 66%,#191833,#0c0e20 44%,#04050d 85%)}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#code{position:fixed;left:3vw;top:5vh;margin:0;color:#a3a5c7;pointer-events:none;font:clamp(9px,.85vw,13px)/1.7 Consolas,monospace;transition:opacity 1.5s}
+.n{display:inline-block;width:2.1em;color:#5b5c75}.hd{display:block;width:15em;border-bottom:1px solid #9b99c52b;margin-bottom:.7em;padding-bottom:.4em}
+#code i{font-style:normal}.c{color:#79788f}.k{color:#bca1d5}.f,.s{color:#a0bed8}.caret{display:inline-block;width:1px;height:.9em;background:#c4b2e0}
+body.finished #code{opacity:.38}
+#dedication{position:fixed;left:73%;top:46%;margin:0;pointer-events:none;color:#c3bbd7;font:15px/1.3 KaiTi,serif;letter-spacing:.06em;opacity:0;transition:opacity 1.4s}
+#dedication em{font:italic 26px Georgia,serif;color:#e1daef}
+body.finished #dedication{opacity:1}
+#dedication .wish{display:block;margin-top:18px;font-size:14px;line-height:2.1;color:#d9d2eb;letter-spacing:.04em}
+.pt #dedication{top:auto;bottom:2.5%;left:auto;right:4%;text-align:right}.pt #dedication .wish{font-size:11px;margin-top:5px;line-height:1.5}
+#rp{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));right:4%;border:0;background:none;padding:10px;color:#9b9cb9;font:12px serif;cursor:pointer}
+.pt #code{font-size:9px;left:5%;top:3%;max-height:16vh;overflow:hidden;mask-image:linear-gradient(#000 72%,transparent)}
+.pt #dedication{left:auto;right:4%;top:auto;bottom:2.5%;font-size:12px}.pt #dedication em{font-size:19px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Editorial dedication, without changing the tree geometry. */
+#dedication{left:74%;right:3%;top:43%;font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;transform:translateY(9px);transition:opacity 1.8s,transform 1.8s;text-shadow:0 0 16px #9e8fff55}
+body.finished #dedication{transform:translateY(0)}
+#dedication .eyebrow{display:block;font:10px/1.5 Georgia,serif;letter-spacing:.24em;color:#b2b9e0;margin-bottom:12px}
+#dedication em{display:block;font:normal clamp(22px,2.5vw,42px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:.13em;color:#f1eaff}
+#dedication .rule{display:block;width:112px;height:1px;margin:18px 0;background:linear-gradient(90deg,#c9b8ff,transparent)}
+#dedication .wish{font-size:clamp(12px,1vw,16px);line-height:2.35;letter-spacing:.12em;margin:0;color:#dcd9ee}
+#dedication .signature{display:block;margin-top:20px;font:italic 12px Georgia,serif;letter-spacing:.12em;color:#a8b8e3}
+.pt #dedication{left:5%;right:5%;top:auto;bottom:2%;text-align:center}.pt #dedication em{font-size:23px}.pt #dedication .eyebrow{font-size:8px;margin-bottom:4px}.pt #dedication .rule{margin:7px auto;width:80px}.pt #dedication .wish{font-size:11px;line-height:1.65}.pt #dedication .signature{display:none}
+
+/* Dedication only: keep original tree layout untouched. */
+#dedication{left:77%;right:1%;top:43%;bottom:auto;text-align:left}
+#dedication em{font-size:clamp(18px,2vw,32px)}
+#dedication .wish{font-size:clamp(10px,.85vw,13px);letter-spacing:.04em}
+#dedication .eyebrow{font-size:9px}
+#dedication .signature{font-size:10px}
+.pt #dedication{left:76%;right:1%;top:43%;bottom:auto;text-align:left}
+.pt #dedication em{font-size:clamp(10px,3vw,18px);letter-spacing:.02em}
+.pt #dedication .wish{font-size:clamp(8px,2vw,11px);letter-spacing:0;line-height:1.7}
+.pt #dedication .rule{margin:8px 0;width:65%}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<pre id="code"></pre>
+<p id="dedication"><span class="eyebrow">✧ &nbsp; A CHRISTMAS WISH</span><em>TO: ZSL</em><span class="rule"></span><span class="wish">愿你岁岁平安，日日欢喜。<br>愿所有美好都如约而至。<br>我们要做一辈子的好朋友。</span><span class="signature">Merry Christmas · 2026</span></p>
+
+<script>
+(()=>{
+const recipient='ZSL';
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d'),codeEl=$('code');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,eo=x=>1-Math.pow(1-x,3),R_=Math.random;
+const rad=u=>u*(.74+.26*((u*9.6)%1));
+const T_GIFT=1.4,T_ORB=1.9,T_SPIR=3.4,T_SCAT=5.3,T_GATH=6.7,T_FORM=7.9,T_RIB=11.2,T_HEART=13.4;
+const finalTime=17;
+/* sprites */
+const spr=(a,b)=>{const o=document.createElement('canvas');o.width=o.height=64;const g=o.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,a);r.addColorStop(.25,b);r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return o};
+const sW=spr('rgba(255,255,255,1)','rgba(190,200,255,.45)'),sV=spr('rgba(225,205,255,1)','rgba(150,120,255,.4)'),sB=spr('rgba(200,230,255,1)','rgba(110,170,255,.4)');
+const sS=(()=>{const o=document.createElement('canvas');o.width=o.height=64;const g=o.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.12,'rgba(210,215,255,.6)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(2,31,60,2);g.fillRect(31,2,2,60);return o})();
+const fl=document.createElement('canvas');fl.width=256;fl.height=6;{const g=fl.getContext('2d'),l=g.createLinearGradient(0,0,256,0);l.addColorStop(0,'rgba(170,180,255,0)');l.addColorStop(.5,'rgba(225,230,255,.95)');l.addColorStop(1,'rgba(170,180,255,0)');g.fillStyle=l;g.fillRect(0,1,256,4)}
+const blob=(s,x,y,z,a)=>{ctx.globalAlpha=clamp(a);ctx.drawImage(s,x-z/2,y-z/2,z,z)};
+/* particles */
+const cols=['#8fb6ff','#a79bff','#c3a7ff','#7fcfff','#dcd6ff','#9a86ff','#b7d2ff','#ffffff'],wt=[2,3,3,2,2,2,2,1],bag=[];wt.forEach((w,i)=>{for(let j=0;j<w;j++)bag.push(i)});
+const N=RM?10000:35000,P=[];
+for(let i=0;i<N;i++){const u=Math.pow(R_(),.8);P.push({u,r:rad(u)*(1-.38*Math.pow(R_(),2)),g:R_()*6.283,a:R_()*6.283,d:Math.sqrt(R_()),ox:R_()-.5,oy:R_()-.5,ph:R_()*6.28,tw:1+R_()*3,s:.32+R_()* .78,c:(R_()<.55*(1-u)?(R_()<.5?7:4):bag[(R_()*bag.length)|0]),sp:R_()<.045})}
+P.sort((a,b)=>a.c-b.c);
+const RB=[];for(let i=0;i<1500;i++){const s=i/1500;RB.push({s,j:R_()-.5,ph:R_()*6})}
+const HP=[];for(let i=0;i<300;i++){const th=R_()*6.283,e=i<110,f=e?1:Math.sqrt(R_())*.92,x=16*Math.pow(Math.sin(th),3),y=-(13*Math.cos(th)-5*Math.cos(2*th)-2*Math.cos(3*th)-Math.cos(4*th));HP.push({x:x/17*f,y:y/17*f,d:R_(),ph:R_()*6.28,e})}
+const SN=[];for(let i=0;i<130;i++)SN.push({x:R_(),y:R_(),v:.015+R_()*.03,s:.6+R_()*1.2,ph:R_()*6})
+/* layout */
+let W,H,DPR,cx,baseY,topY,Hh,R,pt;
+function size(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+pt=W/H<1.12;document.body.classList.toggle('pt',pt);
+placeTree();}
+function placeTree(){
+  cx=W*(pt?.47:.50);baseY=H*(pt?.855:.91);
+  Hh=pt?Math.min(H*.69,W*1.56):Math.min(H*.79,W*.57);
+  R=Math.min(Hh*.41,W*(pt?.408:.23));topY=baseY-Hh;
+}
+size();addEventListener('resize',size);
+/* code panel */
+const LN=[['// Christmas Eve, for '+recipient,.2],['const tree = new Pine();',.9],['',1],['const light = starlight();',1.3],['await light.spiral();',2.1],['const dust = light.scatter();',5.1],['await dust.gather();',6.5],['',7],['tree.formFrom(dust);',7.7],['',8],['await dust.trace(ribbon);',11],['tree.tip = crystalStar();',13.2],['dedicate("ZSL");',14.8]];
+const hl=s=>s.replace(/(\/\/.*$)|("[^"]*"?)|\b(const|await|new)\b|\.(\w+)(?=\()|\b(Pine|heart)(?=\()/g,(m,c,q,k,f,g)=>c?`<i class=c>${c}</i>`:q?`<i class=s>${q}</i>`:k?`<i class=k>${k}</i>`:f?`.<i class=f>${f}</i>`:`<i class=f>${g}</i>`);
+let lastCode='';
+function code(t){let h='<span class=hd>noel.js</span>',act=-1;
+LN.forEach(([s,at],i)=>{const n=clamp(Math.floor((t-at)*34),0,s.length);if(t>=at){if(n<s.length||i==LN.length-1||t<LN[i+1][1])act=i}});
+LN.forEach(([s,at],i)=>{if(t<at)return;const n=clamp(Math.floor((t-at)*34),0,s.length);h+=`<span class=n>${i+1}</span>${hl(s.slice(0,n))}${i==act?'<b class=caret></b>':''}\n`});
+if(h!==lastCode){codeEl.innerHTML=h;lastCode=h}}
+
+// Cut-glass pendants share the tree's turning angle and projected depth.
+function jewel(x,y,r,tint,phase) {
+  const cuts=tint?['#614392','#e7cbff','#ae82ee','#67499c','#413a69','#ac94cc']:['#264c81','#d9f7ff','#88cfff','#436ea4','#293759','#82a9d8'];
+  ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+  const outline=[[0,-1.18],[.67,-.34],[.62,.28],[0,1.3],[-.62,.28],[-.67,-.34]];
+  for(let j=0;j<6;j++) {
+    const a=outline[j],b=outline[(j+1)%6];
+    ctx.fillStyle=cuts[j];ctx.beginPath();ctx.moveTo(-.14,-.16);ctx.lineTo(...a);ctx.lineTo(...b);ctx.closePath();ctx.fill();
+  }
+  ctx.fillStyle='#fff5ff';ctx.globalAlpha*=.55+.4*Math.sin(phase)**6;
+  ctx.beginPath();ctx.arc(-.24,-.43,.12,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function festoon(t,angle) {
+  const reveal=clamp((t-T_RIB-.25)/2.4);if(!reveal)return;
+  ctx.save();ctx.globalCompositeOperation='source-over';
+  const unit=Math.max(.62,Math.min(Hh/490,1.8));
+  for(let i=0;i<690;i++){
+    const v=i/690;if(v>reveal)break;
+    const u=.97-v*.92,theta=v*5.2*6.283+angle,depth=Math.sin(theta);
+    if(depth<.04)continue;
+    const r=u*.96,xx=cx+Math.cos(theta)*r*R*(1+depth*r*.1);
+    const scallop=Math.sin(Math.PI*(i%46)/46);
+    const yy=topY+u*Hh+depth*r*R*.12+(4.5+7*u)*unit*scallop;
+    ctx.globalAlpha=.70+.27*depth;
+    if(i%46===23){
+      const drop=(4+6*u)*unit;
+      ctx.lineWidth=.6*unit;ctx.strokeStyle='#bfb2d4';ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx,yy+drop);ctx.stroke();
+      jewel(xx,yy+drop+3*unit,(2.1+2.1*u)*unit,i%3===0,t+i);
+    } else {
+      const radius=unit*(.55+.46*u);
+      ctx.fillStyle=i%4===0?'#e6d7ff':'#ceddf1';ctx.beginPath();ctx.arc(xx,yy,radius,0,Math.PI*2);ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+/* orb path */
+function orb(t){if(t<T_ORB||t>T_SCAT)return null;
+if(t<T_SPIR){const s=ease(clamp((t-T_ORB)/(T_SPIR-T_ORB))),x0=cx,y0=baseY-10,x1=cx+(pt?W*.4:W*.3),y1=topY-Hh*.1,x2=cx,y2=topY+4,m=1-s;return[m*m*x0+2*m*s*x1+s*s*x2,m*m*y0+2*m*s*y1+s*s*y2]}
+const u=clamp((t-T_SPIR)/(T_SCAT-.1-T_SPIR)),a=-1.57+u*3.4*6.283,r=rad(u)*R*1.08;return[cx+Math.cos(a)*r,topY+u*Hh+Math.sin(a)*r*.22]}
+let t0=performance.now();
+
+// The aurora is painted once. In motion only its position and opacity change.
+const auroraLayers=[];
+for(let band=0;band<2;band++){
+  const sheet=document.createElement('canvas');
+  sheet.width=800;sheet.height=520;
+  const ink=sheet.getContext('2d');
+  for(let i=0;i<126;i++){
+    const v=i/125, ridge=Math.sin(Math.PI*v);
+    ink.beginPath();
+    for(let j=0;j<=140;j++){
+      const u=j/140,x=u*800;
+      const y=290-115*Math.sin(3.8*u+.85+band*.8)-89*Math.sin(7.4*u+.3*band)
+        +v*(15+50*Math.sin(Math.PI*u)**2)+8*Math.sin(u*12+v*1.7)+band*42;
+      if(j)ink.lineTo(x,y);else ink.moveTo(x,y);
+    }
+    const g=ink.createLinearGradient(0,0,800,0);
+    const rgb=band?'164,99,255':'87,166,255';
+    g.addColorStop(0,'rgba('+rgb+',0)');g.addColorStop(.36,'rgba('+rgb+','+(.015+.072*ridge**3)+')');
+    g.addColorStop(.57,'rgba('+rgb+','+(.024+.105*ridge**4)+')');g.addColorStop(1,'rgba('+rgb+',0)');
+    ink.lineWidth=1.7;ink.strokeStyle=g;ink.stroke();
+  }
+  auroraLayers.push(sheet);
+}
+function atmosphere(t){
+  const strength=.19+.52*ease(clamp((t-4)/5));
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  auroraLayers.forEach((layer,i)=>{
+    const spread=pt?W*1.9:W*.92;
+    ctx.globalAlpha=strength*(i?.36:.40);
+    ctx.drawImage(layer,cx-spread*.51+Math.sin(t*.17+i)*W*.012,topY-Hh*.22+i*Hh*.085,spread,Hh*1.58);
+  });
+  ctx.restore();
+}
+// A rising wave picks out individual crystals, then unfolds into a crown flare.
+function ignition(t){
+  const u=clamp((t-10.8)/2.65);
+  if(u<=0||u>=1)return;
+  const y=1-ease(u),Y=topY+y*Hh, r=Math.max(2,R*rad(y));
+  const alpha=Math.sin(Math.PI*u)**.66;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  ctx.translate(cx,Y);ctx.scale(1,.18);
+  ctx.globalAlpha=.26*alpha;ctx.drawImage(sB,-r*1.64,-r*.70,r*3.28,r*1.4);
+  ctx.restore();
+  for(let j=0;j<130;j++){
+    const a=j*2.39996+t*.55,depth=Math.sin(a), X=cx+r*Math.cos(a);
+    if(depth<-.15)continue;
+    const py=Y+depth*r*.15+Math.sin(j*11)*2.6;
+    blob(j%3?sB:sV,X,py,2.5+2.6*Math.sin(j)**2,alpha*(.43+.43*depth));
+  }
+}
+function coronation(t){
+  const u=clamp((t-13.2)/1.8);
+  if(u<=0||u>=1)return;
+  const a=Math.sin(Math.PI*u)**2, y=topY-Hh*.045;
+  blob(sV,cx,y,Hh*(.08+.27*u),a*.67);
+  ctx.globalAlpha=a*.74;ctx.drawImage(fl,cx-R*1.3,y-1.35,R*2.6,2.7);
+  for(let i=0;i<72;i++){
+    const angle=i*2.39996,reach=Hh*(.036+(i%11)*.011)*eo(u);
+    const X=cx+Math.cos(angle)*reach,Y=y+Math.sin(angle)*reach+u*u*Hh*.086;
+    if(i%9===0)blob(sS,X,Y,6.5,a*.67);
+    else {ctx.globalAlpha=a*(.4+(i%5)*.1);ctx.fillStyle=i%2?'#b6ceff':'#e2bfff';ctx.fillRect(X,Y,1.3,1.3);}
+  }
+}
+
+function frame(now){
+const elapsed=(now-t0)/1000, t=RM?finalTime:Math.min(elapsed*1.3,17)+Math.max(0,elapsed-17/1.3), A=t*.22; const burst=0;placeTree(t);
+ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+atmosphere(t);
+/* snow */
+const sa=clamp((t-6)/3);if(sa>0)for(const f of SN){const y=((f.y+t*f.v)%1)*H,x=(f.x+Math.sin(t*.3+f.ph)*.01)*W;ctx.globalAlpha=sa*.5*(.5+.5*Math.sin(t*2+f.ph));ctx.fillStyle='#cfd8ff';ctx.fillRect(x,y,f.s,f.s)}
+/* ground glow */
+const gk=clamp((t-T_FORM-1)/3);if(gk>0){ctx.globalAlpha=gk*.55;ctx.drawImage(sV,cx-R*1.5,baseY-Hh*.06,R*3,Hh*.12);blob(sV,cx,topY+Hh*.6,Hh*1.2,gk*.08)}
+/* dust -> tree */
+const Rw=Math.min(W*.42,R*3.1,cx*.97),Rg=R*1.05,Rd=t<T_GATH?Rw*eo(clamp((t-T_SCAT)/1.5)):lerp(Rw,Rg,ease(clamp((t-T_GATH)/1.6))),dcy=baseY-Hh*.05;
+let lc=-1;const ww=1.1-(((t-T_FORM-3.5)*.14)%1.4);
+for(const p of P){const a0=clamp((t-T_SCAT-p.d*.5)/.6);if(a0<=0)continue;
+const an=p.a+t*(.35-.2*p.d),dd=p.d*Rd;let X=cx+Math.cos(an)*dd,Y=dcy+Math.sin(an)*dd*.17+p.oy*14*(Rd/Rw),z=0;
+const k=ease(clamp((t-T_FORM-(1-p.u)*1.8)/1.25));
+if(k>0){const gg=p.g+A,x=Math.cos(gg)*p.r,zz=Math.sin(gg)*p.r,tx=cx+x*R*(1+zz*.1),ty=topY+p.u*Hh+zz*R*.12,arc=Math.sin(k*Math.PI)*60;X=lerp(X,tx,k)+p.ox*arc;Y=lerp(Y,ty,k)+p.oy*arc;z=zz*k}
+if(burst>0){X=lerp(X,W*.5+p.ox*W*1.8,burst);Y=lerp(Y,H*.5+p.oy*H*1.8,burst);}
+ const tw=.6+.4*Math.sin(t*p.tw+p.ph),wv=k>.9?Math.exp(-Math.pow(p.u-ww,2)/.003):0,al=a0*tw*lerp(.5,1,k)*(1+z*.35)*(1+1.2*wv);
+if(p.c!==lc){ctx.fillStyle=cols[p.c];lc=p.c}
+const s=p.s*(1+z*.25)*(k>0?1.05:.9)*(1+.8*wv);ctx.globalAlpha=clamp(al);ctx.fillRect(X-s/2,Y-s/2,s,s);
+if(p.sp&&k>.5&&(tw>.88||wv>.4)){blob(sW,X,Y,4+p.s*4,al*tw*.75);lc=-1}}
+/* ribbon */
+ctx.save();
+ const fr=burst>.02?0:clamp((t-T_RIB)/2.4);
+if(fr>0){let hx,hy;for(const b of RB){if(b.s>fr)continue;const u=.97-b.s*.93,a=b.s*5.2*6.283+A,r=u*.9*1.06,x=Math.cos(a)*r,z=Math.sin(a)*r,X=cx+x*R*(1+z*.1),Y=topY+u*Hh+z*R*.12+b.j*5,al=clamp((fr-b.s)*18)*(.55+.45*z);
+blob(sB,X,Y,8,al*.35);ctx.globalAlpha=clamp(al);ctx.fillStyle='#f2f0ff';ctx.fillRect(X-.8,Y-.8,1.6+(b.j+.5),1.6);hx=X;hy=Y}
+if(fr<1&&hx!=null){blob(sW,hx,hy,46,.9);ctx.globalAlpha=.7;ctx.drawImage(fl,hx-110,hy-3,220,6)}}
+festoon(t,A);
+ignition(t);
+/* fairy lights */
+const lk=clamp((t-T_RIB-1.5)/2);
+if(lk>0&&burst<.02)for(let i=0;i<44;i++){const s=i/43,u=.12+s*.84,a=-s*7.5*6.283+A+i*.2,r=rad(u)*.98,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z<-.25)continue;const X=cx+x*R*(1+z*.1),Y=topY+u*Hh+z*R*.12,w=(.55+.45*Math.sin(t*2.2+i*1.7))*lk*(.55+.45*z);blob(i%2?sV:sB,X,Y,11,w*.9);blob(sW,X,Y,4.5,w)}
+/* orb + trail */
+const o=orb(t);
+if(o){for(let j=70;j>=0;j--){const q=orb(t-j*.026);if(!q)continue;const f=1-j/70;blob(j%2?sV:sB,q[0]+(j%5-2)*1.2,q[1]+(j%3-1)*1.2,6+14*f,f*f*.8);if(j%3==0){ctx.globalAlpha=f;ctx.fillStyle='#fff';ctx.fillRect(q[0]+Math.sin(j*7)*7,q[1]+Math.cos(j*5)*7,1.4,1.4)}}
+blob(sW,o[0],o[1],70,1);blob(sV,o[0],o[1],130,.55);ctx.globalAlpha=.9;ctx.drawImage(fl,o[0]-150,o[1]-3,300,6)}
+/* bursts */
+for(const b of [T_SCAT-.1]){const s=(t-b)/1.1;if(s>0&&s<1){blob(sW,cx,baseY-10,60+360*eo(s),(1-s)*.85);blob(sV,cx,baseY-10,120+520*eo(s),(1-s)*.5)}}
+/* crystal star */
+const hk=ease(clamp((t-T_HEART)/1.4))*(1-burst);
+if(hk>0){const y=topY-Hh*.025, r=Hh*.033;blob(sV,cx,y,r*5,hk*.55);ctx.globalAlpha=hk;ctx.fillStyle='#f1edff';ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.37:r;const x=cx+Math.cos(a)*d, yy=y+Math.sin(a)*d;i?ctx.lineTo(x,yy):ctx.moveTo(x,yy);}ctx.closePath();ctx.fill();blob(sW,cx,y,r*1.6,hk);}
+ctx.restore();
+coronation(t);
+/* A few delicate orbiting ice crystals, after the tree is complete. */
+if(t>15){ctx.save();ctx.globalCompositeOperation='lighter';const fade=clamp((t-15)/2);for(let i=0;i<18;i++){const u=.18+(i%9)*.088,a=t*.12+i*2.39996,r=R*(u+.13),x=cx+Math.cos(a)*r,y=topY+u*Hh+Math.sin(a)*r*.15;const pulse=Math.pow(.5+.5*Math.sin(t*1.7+i*2.3),5);blob(i%2?sB:sV,x,y,9+8*pulse,fade*pulse*.65);if(pulse>.65)blob(sS,x,y,5+5*pulse,fade*pulse*.6);}ctx.restore();}
+/* text */
+code(t);document.body.classList.toggle('finished',t>=15);
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
